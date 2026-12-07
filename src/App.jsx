@@ -73,6 +73,7 @@ function getServiceStyle(serviceType) {
 export default function App() {
   const [activeTab, setActiveTab] = useState('search');
   const [selectedBus, setSelectedBus] = useState(null);
+  const [isInputFocused, setIsInputFocused] = useState(false);
 
   const [schedules, setSchedules] = useState(() => {
     const saved = localStorage.getItem('bustime_schedules_v2');
@@ -299,7 +300,6 @@ export default function App() {
       <header className="bg-white/65 backdrop-blur-xl border-b border-white/80 shadow-[0_2px_15px_rgba(0,113,227,0.04)] sticky top-0 z-50">
         <div className="max-w-5xl mx-auto px-4 md:px-6 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            {/* Upgraded Glassy App Icon */}
             <div className="relative w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0A84FF] via-[#0071E3] to-[#004999] shadow-[0_4px_12px_rgba(0,113,227,0.3)] border border-white/40 flex items-center justify-center text-white overflow-hidden">
               <div className="absolute inset-0 bg-gradient-to-b from-white/30 to-transparent h-1/2"></div>
               <Bus className="w-5 h-5 relative z-10 drop-shadow-xs" />
@@ -371,6 +371,8 @@ export default function App() {
                 </label>
                 <select
                   value={newRouteId}
+                  onFocus={() => setIsInputFocused(true)}
+                  onBlur={() => setIsInputFocused(false)}
                   onChange={(e) => setNewRouteId(e.target.value)}
                   className="w-full bg-white/85 text-slate-900 text-base font-semibold px-3.5 py-3.5 rounded-2xl border border-white focus:bg-white focus:outline-none focus:border-[#0071E3]"
                 >
@@ -385,6 +387,8 @@ export default function App() {
                 </label>
                 <select
                   value={newDirection}
+                  onFocus={() => setIsInputFocused(true)}
+                  onBlur={() => setIsInputFocused(false)}
                   onChange={(e) => setNewDirection(e.target.value)}
                   className="w-full bg-white/85 text-slate-900 text-base font-semibold px-3.5 py-3.5 rounded-2xl border border-white focus:bg-white focus:outline-none focus:border-[#0071E3]"
                 >
@@ -401,6 +405,8 @@ export default function App() {
                   type="time"
                   required
                   value={newTime}
+                  onFocus={() => setIsInputFocused(true)}
+                  onBlur={() => setIsInputFocused(false)}
                   onChange={(e) => setNewTime(e.target.value)}
                   className="w-full bg-white/85 text-slate-900 text-base font-semibold px-3.5 py-3.5 rounded-2xl border border-white focus:bg-white focus:outline-none focus:border-[#0071E3]"
                 />
@@ -412,6 +418,8 @@ export default function App() {
                 </label>
                 <select
                   value={newServiceType}
+                  onFocus={() => setIsInputFocused(true)}
+                  onBlur={() => setIsInputFocused(false)}
                   onChange={(e) => setNewServiceType(e.target.value)}
                   className="w-full bg-white/85 text-slate-900 text-base font-semibold px-3.5 py-3.5 rounded-2xl border border-white focus:bg-white focus:outline-none focus:border-[#0071E3]"
                 >
@@ -449,26 +457,29 @@ export default function App() {
           /* ================= SPLIT SCREEN: LEFT SEARCH | RIGHT LIST / DETAILS ================= */
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
             
-            {/* LEFT PANEL (z-40 so Dropdown always floats ABOVE Right Panel on mobile) */}
+            {/* LEFT PANEL */}
             <div className={`md:col-span-5 md:sticky md:top-20 space-y-4 relative z-40 ${activeTab === 'details' ? 'hidden md:block' : 'block'}`}>
               <SearchCard
                 fromQuery={fromQuery}
                 setFromQuery={setFromQuery}
                 toQuery={toQuery}
                 setToQuery={setToQuery}
+                fromStopId={fromStopId}
                 setFromStopId={setFromStopId}
+                toStopId={toStopId}
                 setToStopId={setToStopId}
                 onSwap={handleSwap}
                 onClear={handleClearSearch}
                 recentSearches={recentSearches}
                 onApplyRecent={applyRecentSearch}
+                onInputFocusChange={setIsInputFocused}
                 onStopSelected={() => {
                   if (activeTab === 'details') setActiveTab('search');
                 }}
               />
             </div>
 
-            {/* RIGHT PANEL (z-10 so it stays cleanly beneath Search Dropdown) */}
+            {/* RIGHT PANEL */}
             <div className="md:col-span-7 relative z-10">
               
               {/* VIEW A: SEARCH RESULTS LIST */}
@@ -784,28 +795,30 @@ export default function App() {
         )}
       </main>
 
-      {/* Mobile-Only Frosted Glass Bottom Navigation Bar */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/75 backdrop-blur-xl border-t border-white/90 shadow-[0_-4px_20px_rgba(0,113,227,0.05)] px-8 py-2.5 flex justify-around items-center z-50">
-        <button
-          onClick={() => setActiveTab('search')}
-          className={`flex flex-col items-center gap-1 px-4 py-1 rounded-xl ${
-            activeTab === 'search' || activeTab === 'details' ? 'text-[#0071E3]' : 'text-slate-500'
-          }`}
-        >
-          <Search className="w-5 h-5 stroke-[2.5]" />
-          <span className="text-[11px] font-bold">Search</span>
-        </button>
+      {/* Mobile-Only Frosted Glass Bottom Navigation Bar (Auto-hides while typing) */}
+      {!isInputFocused && (
+        <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/75 backdrop-blur-xl border-t border-white/90 shadow-[0_-4px_20px_rgba(0,113,227,0.05)] px-8 py-2.5 flex justify-around items-center z-50">
+          <button
+            onClick={() => setActiveTab('search')}
+            className={`flex flex-col items-center gap-1 px-4 py-1 rounded-xl ${
+              activeTab === 'search' || activeTab === 'details' ? 'text-[#0071E3]' : 'text-slate-500'
+            }`}
+          >
+            <Search className="w-5 h-5 stroke-[2.5]" />
+            <span className="text-[11px] font-bold">Search</span>
+          </button>
 
-        <button
-          onClick={() => setActiveTab('add')}
-          className={`flex flex-col items-center gap-1 px-4 py-1 rounded-xl ${
-            activeTab === 'add' ? 'text-[#0071E3]' : 'text-slate-500'
-          }`}
-        >
-          <Plus className="w-5 h-5 stroke-[2.5]" />
-          <span className="text-[11px] font-bold">Add Time</span>
-        </button>
-      </nav>
+          <button
+            onClick={() => setActiveTab('add')}
+            className={`flex flex-col items-center gap-1 px-4 py-1 rounded-xl ${
+              activeTab === 'add' ? 'text-[#0071E3]' : 'text-slate-500'
+            }`}
+          >
+            <Plus className="w-5 h-5 stroke-[2.5]" />
+            <span className="text-[11px] font-bold">Add Time</span>
+          </button>
+        </nav>
+      )}
     </div>
   );
 }
