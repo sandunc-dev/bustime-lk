@@ -113,13 +113,11 @@ export default function App() {
     localStorage.setItem('bustime_recent_v1', JSON.stringify(recentSearches));
   }, [recentSearches]);
 
-  // Search Inputs
   const [fromQuery, setFromQuery] = useState('');
   const [toQuery, setToQuery] = useState('');
   const [fromStopId, setFromStopId] = useState('');
   const [toStopId, setToStopId] = useState('');
 
-  // Add New Schedule Form States
   const [newRouteId, setNewRouteId] = useState('138');
   const [newDirection, setNewDirection] = useState('reverse');
   const [newTime, setNewTime] = useState('08:30');
@@ -127,7 +125,6 @@ export default function App() {
   const [newIsLimited, setNewIsLimited] = useState(false);
   const [addSuccess, setAddSuccess] = useState(false);
 
-  // Save to Recent Searches when both stops are selected
   useEffect(() => {
     if (fromStopId && toStopId && fromStopId !== toStopId) {
       const fromObj = STOPS.find(s => s.id === fromStopId);
@@ -298,26 +295,28 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col antialiased selection:bg-[#0071E3] selection:text-white">
       
-      {/* Frosted Top Navigation Header */}
-      <header className="bg-white/75 backdrop-blur-md border-b border-slate-200/70 sticky top-0 z-30">
+      {/* Frosted Glass Top Navigation Header */}
+      <header className="bg-white/65 backdrop-blur-xl border-b border-white/80 shadow-[0_2px_15px_rgba(0,113,227,0.04)] sticky top-0 z-50">
         <div className="max-w-5xl mx-auto px-4 md:px-6 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-b from-[#0077ED] to-[#0062CC] shadow-sm flex items-center justify-center text-white">
-              <Bus className="w-5 h-5" />
+            {/* Upgraded Glassy App Icon */}
+            <div className="relative w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0A84FF] via-[#0071E3] to-[#004999] shadow-[0_4px_12px_rgba(0,113,227,0.3)] border border-white/40 flex items-center justify-center text-white overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-b from-white/30 to-transparent h-1/2"></div>
+              <Bus className="w-5 h-5 relative z-10 drop-shadow-xs" />
             </div>
             <div>
-              <h1 className="text-lg font-bold tracking-tight text-slate-900 leading-none">BusTime LK</h1>
-              <p className="text-[11px] font-medium text-slate-500 mt-0.5">Live Crowdsourced Schedule</p>
+              <h1 className="text-lg font-extrabold tracking-tight text-slate-900 leading-none">BusTime LK</h1>
+              <p className="text-[11px] font-semibold text-[#0071E3] mt-0.5">Live Crowdsourced Schedule</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="hidden md:flex items-center bg-slate-200/60 p-1 rounded-xl border border-slate-200/80">
+            <div className="hidden md:flex items-center bg-white/60 backdrop-blur-md p-1 rounded-xl border border-white/90 shadow-2xs">
               <button
                 onClick={() => setActiveTab('search')}
                 className={`px-4 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 ${
                   activeTab === 'search' || activeTab === 'details'
-                    ? 'bg-white text-[#0071E3] shadow-sm'
+                    ? 'bg-[#0071E3] text-white shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -328,7 +327,7 @@ export default function App() {
                 onClick={() => setActiveTab('add')}
                 className={`px-4 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 ${
                   activeTab === 'add'
-                    ? 'bg-white text-[#0071E3] shadow-sm'
+                    ? 'bg-[#0071E3] text-white shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -337,8 +336,8 @@ export default function App() {
               </button>
             </div>
 
-            <span className="text-[11px] font-bold tracking-wide px-2.5 py-1 rounded-full bg-white/75 text-slate-600 border border-slate-200/80">
-              V1.0
+            <span className="text-[11px] font-bold tracking-wide px-2.5 py-1 rounded-full bg-white/75 text-[#0071E3] border border-white/90 shadow-2xs">
+              V1.1
             </span>
           </div>
         </div>
@@ -350,7 +349,7 @@ export default function App() {
         {activeTab === 'add' ? (
           /* ================= PAGE 3: CONTRIBUTE / ADD DATA ================= */
           <div className="max-w-lg mx-auto space-y-5">
-            <div className="bg-white/75 backdrop-blur-md p-4 rounded-2xl border border-white/80 shadow-[0_2px_12px_rgba(0,0,0,0.04)] flex items-center justify-between">
+            <div className="bg-white/65 backdrop-blur-xl p-4 rounded-3xl border border-white/90 shadow-[0_8px_32px_rgba(0,113,227,0.06)] flex items-center justify-between">
               <div>
                 <h2 className="text-xl font-bold text-slate-900">Add Bus Time</h2>
                 <p className="text-sm text-slate-500 mt-0.5">
@@ -359,21 +358,21 @@ export default function App() {
               </div>
               <button
                 onClick={() => setActiveTab('search')}
-                className="text-xs font-bold text-[#0071E3] bg-blue-50/80 px-3 py-2 rounded-xl"
+                className="text-xs font-bold text-[#0071E3] bg-white/80 px-3 py-2 rounded-xl border border-white"
               >
                 ← Back
               </button>
             </div>
 
-            <form onSubmit={handleAddSchedule} className="bg-white/75 backdrop-blur-md p-5 rounded-2xl border border-white/80 shadow-[0_2px_12px_rgba(0,0,0,0.04)] space-y-4">
+            <form onSubmit={handleAddSchedule} className="bg-white/65 backdrop-blur-xl p-5 rounded-3xl border border-white/90 shadow-[0_8px_32px_rgba(0,113,227,0.06)] space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">
+                <label className="block text-xs font-bold text-slate-600 uppercase mb-1.5">
                   Route Number
                 </label>
                 <select
                   value={newRouteId}
                   onChange={(e) => setNewRouteId(e.target.value)}
-                  className="w-full bg-white/90 text-slate-900 text-base font-semibold px-3.5 py-3.5 rounded-xl border border-slate-200 focus:bg-white focus:outline-none focus:border-[#0071E3]"
+                  className="w-full bg-white/85 text-slate-900 text-base font-semibold px-3.5 py-3.5 rounded-2xl border border-white focus:bg-white focus:outline-none focus:border-[#0071E3]"
                 >
                   <option value="138">138 - Pettah / Kottawa / Homagama</option>
                   <option value="122">122 - Pettah / Avissawella</option>
@@ -381,13 +380,13 @@ export default function App() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">
+                <label className="block text-xs font-bold text-slate-600 uppercase mb-1.5">
                   Direction (ගමන් දිශාව)
                 </label>
                 <select
                   value={newDirection}
                   onChange={(e) => setNewDirection(e.target.value)}
-                  className="w-full bg-white/90 text-slate-900 text-base font-semibold px-3.5 py-3.5 rounded-xl border border-slate-200 focus:bg-white focus:outline-none focus:border-[#0071E3]"
+                  className="w-full bg-white/85 text-slate-900 text-base font-semibold px-3.5 py-3.5 rounded-2xl border border-white focus:bg-white focus:outline-none focus:border-[#0071E3]"
                 >
                   <option value="reverse">Towards Pettah (කොළඹ දෙසට)</option>
                   <option value="forward">From Pettah (පිටකොටුවේ සිට)</option>
@@ -395,7 +394,7 @@ export default function App() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">
+                <label className="block text-xs font-bold text-slate-600 uppercase mb-1.5">
                   Start Time (ආරම්භක වෙලාව)
                 </label>
                 <input
@@ -403,18 +402,18 @@ export default function App() {
                   required
                   value={newTime}
                   onChange={(e) => setNewTime(e.target.value)}
-                  className="w-full bg-white/90 text-slate-900 text-base font-semibold px-3.5 py-3.5 rounded-xl border border-slate-200 focus:bg-white focus:outline-none focus:border-[#0071E3]"
+                  className="w-full bg-white/85 text-slate-900 text-base font-semibold px-3.5 py-3.5 rounded-2xl border border-white focus:bg-white focus:outline-none focus:border-[#0071E3]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">
+                <label className="block text-xs font-bold text-slate-600 uppercase mb-1.5">
                   Service Type (බස් සේවාව)
                 </label>
                 <select
                   value={newServiceType}
                   onChange={(e) => setNewServiceType(e.target.value)}
-                  className="w-full bg-white/90 text-slate-900 text-base font-semibold px-3.5 py-3.5 rounded-xl border border-slate-200 focus:bg-white focus:outline-none focus:border-[#0071E3]"
+                  className="w-full bg-white/85 text-slate-900 text-base font-semibold px-3.5 py-3.5 rounded-2xl border border-white focus:bg-white focus:outline-none focus:border-[#0071E3]"
                 >
                   <option value="Normal">සාමාන්‍ය ගාස්තු (Normal - රතු/කහ)</option>
                   <option value="Semi-Luxury">අර්ධ සුඛෝපභෝගී (Semi-Luxury - සුදු/නිල්)</option>
@@ -424,7 +423,7 @@ export default function App() {
               </div>
 
               <div className="pt-1">
-                <label className="flex items-center gap-3 bg-white/90 p-3.5 rounded-xl border border-slate-200 cursor-pointer">
+                <label className="flex items-center gap-3 bg-white/85 p-3.5 rounded-2xl border border-white cursor-pointer">
                   <input
                     type="checkbox"
                     checked={newIsLimited}
@@ -440,7 +439,7 @@ export default function App() {
 
               <button
                 type="submit"
-                className="w-full bg-[#0071E3] hover:bg-[#0062CC] text-white text-base font-bold py-4 rounded-xl shadow-sm active:opacity-90 mt-2"
+                className="w-full bg-[#0071E3] hover:bg-[#0062CC] text-white text-base font-bold py-4 rounded-2xl shadow-md shadow-[#0071E3]/20 active:opacity-90 mt-2"
               >
                 {addSuccess ? '✓ Saved to Timetable!' : 'Add Bus Schedule'}
               </button>
@@ -450,8 +449,8 @@ export default function App() {
           /* ================= SPLIT SCREEN: LEFT SEARCH | RIGHT LIST / DETAILS ================= */
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
             
-            {/* LEFT PANEL (Extracted SearchCard Component) */}
-            <div className={`md:col-span-5 md:sticky md:top-20 space-y-4 ${activeTab === 'details' ? 'hidden md:block' : 'block'}`}>
+            {/* LEFT PANEL (z-40 so Dropdown always floats ABOVE Right Panel on mobile) */}
+            <div className={`md:col-span-5 md:sticky md:top-20 space-y-4 relative z-40 ${activeTab === 'details' ? 'hidden md:block' : 'block'}`}>
               <SearchCard
                 fromQuery={fromQuery}
                 setFromQuery={setFromQuery}
@@ -469,15 +468,15 @@ export default function App() {
               />
             </div>
 
-            {/* RIGHT PANEL (Bus Results List OR Selected Bus Details) */}
-            <div className="md:col-span-7">
+            {/* RIGHT PANEL (z-10 so it stays cleanly beneath Search Dropdown) */}
+            <div className="md:col-span-7 relative z-10">
               
               {/* VIEW A: SEARCH RESULTS LIST */}
               {activeTab === 'search' && (
                 <div>
                   {(!fromStopId || !toStopId) ? (
-                    <div className="bg-white/75 backdrop-blur-md rounded-2xl p-10 text-center border border-white/80 shadow-[0_4px_20px_rgba(0,0,0,0.04)] space-y-3">
-                      <div className="w-12 h-12 rounded-2xl bg-blue-50/90 text-[#0071E3] flex items-center justify-center mx-auto border border-blue-100">
+                    <div className="bg-white/65 backdrop-blur-xl rounded-3xl p-10 text-center border border-white/90 shadow-[0_8px_32px_rgba(0,113,227,0.06)] space-y-3">
+                      <div className="w-12 h-12 rounded-2xl bg-white/90 text-[#0071E3] flex items-center justify-center mx-auto border border-white shadow-xs">
                         <Navigation className="w-6 h-6" />
                       </div>
                       <p className="text-base font-bold text-slate-900">
@@ -488,7 +487,7 @@ export default function App() {
                       </p>
                     </div>
                   ) : matchingBuses.length === 0 ? (
-                    <div className="bg-white/75 backdrop-blur-md rounded-2xl p-8 text-center border border-white/80">
+                    <div className="bg-white/65 backdrop-blur-xl rounded-3xl p-8 text-center border border-white/90">
                       <p className="text-base font-semibold text-slate-700">
                         මෙම නැවතුම් අතර සෘජු බස් රථ හමු නොවීය.
                       </p>
@@ -517,11 +516,11 @@ export default function App() {
                                 setSelectedBus(bus);
                                 setActiveTab('details');
                               }}
-                              className="bg-white/75 backdrop-blur-md hover:bg-white/95 hover:border-[#0071E3]/60 active:bg-white p-4 rounded-2xl cursor-pointer border border-white/80 shadow-[0_2px_10px_rgba(0,0,0,0.04)]"
+                              className="bg-white/65 backdrop-blur-xl hover:bg-white/90 hover:border-[#0071E3]/50 active:bg-white p-4 rounded-3xl cursor-pointer border border-white/90 shadow-[0_4px_20px_rgba(0,113,227,0.05)]"
                             >
                               <div className="flex items-start justify-between gap-2 mb-3">
                                 <div className="flex items-center gap-3.5">
-                                  <div className={`min-w-[64px] text-center text-2xl font-black tracking-tight px-3 py-2 rounded-xl border-2 ${serviceStyle.badgeClass}`}>
+                                  <div className={`min-w-[64px] text-center text-2xl font-black tracking-tight px-3 py-2 rounded-2xl border-2 ${serviceStyle.badgeClass}`}>
                                     {bus.routeNumber}
                                   </div>
 
@@ -546,13 +545,13 @@ export default function App() {
                                 </span>
                               </div>
 
-                              <div className="flex items-center justify-between pt-2.5 border-t border-slate-200/60">
+                              <div className="flex items-center justify-between pt-2.5 border-t border-slate-200/50">
                                 <div className="flex items-center gap-1.5 flex-wrap">
-                                  <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-md border ${serviceStyle.pillClass}`}>
+                                  <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-lg border ${serviceStyle.pillClass}`}>
                                     {serviceStyle.label}
                                   </span>
                                   {bus.isLimitedStop && (
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-900 text-white">
+                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-900 text-white">
                                       <Zap className="w-3 h-3 fill-current text-[#FDE047]" />
                                       <span>Limited</span>
                                     </span>
@@ -582,28 +581,28 @@ export default function App() {
                 <div className="space-y-4">
                   <button
                     onClick={() => setActiveTab('search')}
-                    className="w-full bg-white/75 backdrop-blur-md hover:bg-white p-3.5 rounded-2xl border border-white/80 shadow-xs flex items-center justify-between text-[#0071E3] font-bold text-sm"
+                    className="w-full bg-white/65 backdrop-blur-xl hover:bg-white/90 p-3.5 rounded-2xl border border-white/90 shadow-xs flex items-center justify-between text-[#0071E3] font-bold text-sm"
                   >
                     <span className="flex items-center gap-1">
                       <ChevronLeft className="w-5 h-5" />
                       <span>Back to Bus List</span>
                     </span>
-                    <span className="text-xs text-slate-500 font-medium">
+                    <span className="text-xs text-slate-600 font-semibold">
                       {fromQuery.split(' ')[0]} → {toQuery.split(' ')[0]}
                     </span>
                   </button>
 
-                  <div className="bg-white/75 backdrop-blur-md p-5 rounded-2xl border border-white/80 shadow-[0_2px_10px_rgba(0,0,0,0.04)]">
+                  <div className="bg-white/65 backdrop-blur-xl p-5 rounded-3xl border border-white/90 shadow-[0_8px_32px_rgba(0,113,227,0.06)]">
                     <div className="flex items-center justify-between mb-3">
-                      <div className={`text-3xl font-black px-4 py-1.5 rounded-xl border-2 ${getServiceStyle(selectedBus.serviceType).badgeClass}`}>
+                      <div className={`text-3xl font-black px-4 py-1.5 rounded-2xl border-2 ${getServiceStyle(selectedBus.serviceType).badgeClass}`}>
                         {selectedBus.routeNumber}
                       </div>
                       <div className="flex flex-col items-end gap-1.5">
-                        <span className={`text-xs font-bold px-3 py-1 rounded-lg border ${getServiceStyle(selectedBus.serviceType).pillClass}`}>
+                        <span className={`text-xs font-bold px-3 py-1 rounded-xl border ${getServiceStyle(selectedBus.serviceType).pillClass}`}>
                           {getServiceStyle(selectedBus.serviceType).label}
                         </span>
                         {selectedBus.isLimitedStop && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-900 text-white">
                             <Zap className="w-3.5 h-3.5 fill-current text-[#FDE047]" />
                             <span>Limited Stop (සීමිත නැවතුම්)</span>
                           </span>
@@ -611,7 +610,7 @@ export default function App() {
                       </div>
                     </div>
                     <p className="text-sm font-medium text-slate-600 mb-3">{selectedBus.routeName}</p>
-                    <div className="pt-3 border-t border-slate-200/70 flex items-center justify-between">
+                    <div className="pt-3 border-t border-slate-200/60 flex items-center justify-between">
                       <span className="text-xs font-bold text-slate-500 uppercase">Your Pickup Time</span>
                       <span className="text-xl font-extrabold text-slate-900 tabular-nums">
                         {format12Hour(selectedBus.arrivalAtFrom).time} {format12Hour(selectedBus.arrivalAtFrom).ampm}
@@ -620,7 +619,7 @@ export default function App() {
                   </div>
 
                   {/* Crowdsourced Voting Card */}
-                  <div className="bg-white/75 backdrop-blur-md p-5 rounded-2xl border border-white/80 shadow-[0_2px_10px_rgba(0,0,0,0.04)] space-y-4">
+                  <div className="bg-white/65 backdrop-blur-xl p-5 rounded-3xl border border-white/90 shadow-[0_8px_32px_rgba(0,113,227,0.06)] space-y-4">
                     <div className="flex items-center justify-between">
                       <h3 className="text-xs font-bold text-slate-600 uppercase tracking-wider">
                         Live Crowdsourced Status
@@ -631,10 +630,10 @@ export default function App() {
                     <div className="grid grid-cols-3 gap-2.5">
                       <button
                         onClick={() => handleVote(selectedBus.id, 'running')}
-                        className={`p-3 rounded-xl flex flex-col items-center gap-1.5 font-bold text-xs border ${
+                        className={`p-3 rounded-2xl flex flex-col items-center gap-1.5 font-bold text-xs border ${
                           userVoted[selectedBus.id] === 'running'
                             ? 'bg-[#16A34A] text-white border-[#16A34A] shadow-sm'
-                            : 'bg-white/85 text-slate-700 border-slate-200 hover:bg-emerald-50/80'
+                            : 'bg-white/80 text-slate-700 border-white hover:bg-emerald-50/90'
                         }`}
                       >
                         <CheckCircle2 className="w-5 h-5" />
@@ -643,10 +642,10 @@ export default function App() {
 
                       <button
                         onClick={() => handleVote(selectedBus.id, 'delayed')}
-                        className={`p-3 rounded-xl flex flex-col items-center gap-1.5 font-bold text-xs border ${
+                        className={`p-3 rounded-2xl flex flex-col items-center gap-1.5 font-bold text-xs border ${
                           userVoted[selectedBus.id] === 'delayed'
                             ? 'bg-[#F59E0B] text-white border-[#F59E0B] shadow-sm'
-                            : 'bg-white/85 text-slate-700 border-slate-200 hover:bg-amber-50/80'
+                            : 'bg-white/80 text-slate-700 border-white hover:bg-amber-50/90'
                         }`}
                       >
                         <Clock className="w-5 h-5" />
@@ -655,10 +654,10 @@ export default function App() {
 
                       <button
                         onClick={() => handleVote(selectedBus.id, 'cancelled')}
-                        className={`p-3 rounded-xl flex flex-col items-center gap-1.5 font-bold text-xs border ${
+                        className={`p-3 rounded-2xl flex flex-col items-center gap-1.5 font-bold text-xs border ${
                           userVoted[selectedBus.id] === 'cancelled'
                             ? 'bg-[#D92D20] text-white border-[#D92D20] shadow-sm'
-                            : 'bg-white/85 text-slate-700 border-slate-200 hover:bg-red-50/80'
+                            : 'bg-white/80 text-slate-700 border-white hover:bg-red-50/90'
                         }`}
                       >
                         <XCircle className="w-5 h-5" />
@@ -667,7 +666,7 @@ export default function App() {
                     </div>
 
                     {/* Live Sighting Update */}
-                    <div className="pt-3 border-t border-slate-200/70">
+                    <div className="pt-3 border-t border-slate-200/60">
                       <label className="block text-xs font-bold text-slate-600 mb-2">
                         දැන් බස් එක පහු කළේ කොතනද? (Live Sighting)
                       </label>
@@ -679,10 +678,10 @@ export default function App() {
                             <button
                               key={st.id}
                               onClick={() => handleSighting(selectedBus.id, shortName)}
-                              className={`text-xs font-semibold px-3 py-2 rounded-lg border ${
+                              className={`text-xs font-semibold px-3 py-2 rounded-xl border ${
                                 isSelected
                                   ? 'bg-[#0071E3] text-white border-[#0071E3] shadow-sm'
-                                  : 'bg-white/85 text-slate-700 border-slate-200 hover:border-slate-300'
+                                  : 'bg-white/80 text-slate-700 border-white hover:bg-white'
                               }`}
                             >
                               Passed {shortName}
@@ -694,7 +693,7 @@ export default function App() {
                   </div>
 
                   {/* Interactive OpenStreetMap Card */}
-                  <div className="bg-white/75 backdrop-blur-md p-4 rounded-2xl border border-white/80 shadow-[0_2px_10px_rgba(0,0,0,0.04)] space-y-3">
+                  <div className="bg-white/65 backdrop-blur-xl p-4 rounded-3xl border border-white/90 shadow-[0_8px_32px_rgba(0,113,227,0.06)] space-y-3">
                     <div className="flex items-center justify-between">
                       <h3 className="text-xs font-bold text-slate-600 uppercase tracking-wider">
                         Route Map
@@ -703,14 +702,14 @@ export default function App() {
                         href={`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(fromQuery)}&destination=${encodeURIComponent(toQuery)}&travelmode=transit`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0071E3] bg-blue-50/90 px-3 py-1.5 rounded-lg"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0071E3] bg-white/90 px-3 py-1.5 rounded-xl border border-white"
                       >
                         <span>Google Maps</span>
                         <ExternalLink className="w-3.5 h-3.5" />
                       </a>
                     </div>
 
-                    <div className="h-60 rounded-xl overflow-hidden border border-slate-200 z-10 relative">
+                    <div className="h-60 rounded-2xl overflow-hidden border border-white z-10 relative">
                       <MapContainer
                         center={[selectedBus.timeline[0].lat, selectedBus.timeline[0].lng]}
                         zoom={12}
@@ -741,7 +740,7 @@ export default function App() {
                   </div>
 
                   {/* Stop-by-Stop Vertical Route Line */}
-                  <div className="bg-white/75 backdrop-blur-md p-5 rounded-2xl border border-white/80 shadow-[0_2px_10px_rgba(0,0,0,0.04)]">
+                  <div className="bg-white/65 backdrop-blur-xl p-5 rounded-3xl border border-white/90 shadow-[0_8px_32px_rgba(0,113,227,0.06)]">
                     <h3 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-4">
                       Stop Timeline
                     </h3>
@@ -760,7 +759,7 @@ export default function App() {
                                     ? 'bg-[#0071E3] ring-4 ring-blue-100' 
                                     : 'bg-slate-400 border-2 border-white'
                                 }`} />
-                                {!isLast && <div className="w-[2px] flex-1 bg-slate-300 my-1 min-h-[22px]" />}
+                                {!isLast && <div className="w-[2px] flex-1 bg-slate-300/80 my-1 min-h-[22px]" />}
                               </div>
                               <span className={`text-sm pb-4 ${
                                 isUserStop ? 'font-bold text-slate-900' : 'font-medium text-slate-600'
@@ -785,8 +784,8 @@ export default function App() {
         )}
       </main>
 
-      {/* Mobile-Only Frosted Bottom Navigation Bar */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/85 backdrop-blur-md border-t border-slate-200/80 px-8 py-2.5 flex justify-around items-center z-30">
+      {/* Mobile-Only Frosted Glass Bottom Navigation Bar */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/75 backdrop-blur-xl border-t border-white/90 shadow-[0_-4px_20px_rgba(0,113,227,0.05)] px-8 py-2.5 flex justify-around items-center z-50">
         <button
           onClick={() => setActiveTab('search')}
           className={`flex flex-col items-center gap-1 px-4 py-1 rounded-xl ${
