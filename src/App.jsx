@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Bus, Search, Plus, 
   Clock, CheckCircle2, XCircle, 
-  ChevronLeft, ExternalLink, Zap, MapPin, Navigation, ChevronRight
+  ChevronLeft, ExternalLink, Zap, MapPin, Navigation, ChevronRight, ArrowUpDown
 } from 'lucide-react';
 import { MapContainer, TileLayer, Polyline, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
@@ -41,39 +41,67 @@ function getServiceStyle(serviceType) {
       return {
         badgeClass: 'bg-[#D92D20] text-[#FDE047] border-[#B42318] shadow-inner',
         pillClass: 'bg-red-50/90 text-[#B42318] border-red-200',
-        label: 'සාමාන්‍ය (Normal)'
+        activeFilterClass: 'bg-[#D92D20] text-[#FDE047] border-[#B42318]',
+        label: 'සාමාන්‍ය (Normal)',
+        shortLabel: 'සාමාන්‍ය',
+        rank: 1
       };
     case 'Semi-Luxury':
       return {
         badgeClass: 'bg-white text-[#0066CC] border-slate-300 shadow-sm',
         pillClass: 'bg-blue-50/90 text-[#0066CC] border-blue-200',
-        label: 'අර්ධ සුඛෝපභෝගී (Semi)'
+        activeFilterClass: 'bg-[#0066CC] text-white border-[#0066CC]',
+        label: 'අර්ධ සුඛෝපභෝගී (Semi)',
+        shortLabel: 'අර්ධ සුඛෝපභෝගී',
+        rank: 2
       };
     case 'Luxury':
       return {
         badgeClass: 'bg-white text-[#15803D] border-slate-300 shadow-sm',
         pillClass: 'bg-emerald-50/90 text-[#15803D] border-emerald-200',
-        label: 'සුඛෝපභෝගී (Luxury)'
+        activeFilterClass: 'bg-[#15803D] text-white border-[#15803D]',
+        label: 'සුඛෝපභෝගී (Luxury)',
+        shortLabel: 'සුඛෝපභෝගී',
+        rank: 3
       };
     case 'Super-Luxury':
       return {
         badgeClass: 'bg-white text-[#7E22CE] border-slate-300 shadow-sm',
         pillClass: 'bg-purple-50/90 text-[#7E22CE] border-purple-200',
-        label: 'අධිසුඛෝපභෝගී (Super)'
+        activeFilterClass: 'bg-[#7E22CE] text-white border-[#7E22CE]',
+        label: 'අධිසුඛෝපභෝගී (Super)',
+        shortLabel: 'අධිසුඛෝපභෝගී',
+        rank: 4
       };
     default:
       return {
         badgeClass: 'bg-[#D92D20] text-[#FDE047] border-[#B42318]',
         pillClass: 'bg-slate-100 text-slate-700 border-slate-200',
-        label: serviceType || 'Normal'
+        activeFilterClass: 'bg-slate-900 text-white border-slate-900',
+        label: serviceType || 'Normal',
+        shortLabel: serviceType || 'Normal',
+        rank: 5
       };
   }
 }
+
+const SERVICE_FILTERS = [
+  { id: 'ALL', label: 'සියල්ල (All)' },
+  { id: 'Normal', label: 'සාමාන්‍ය' },
+  { id: 'Semi-Luxury', label: 'අර්ධ සුඛෝපභෝගී' },
+  { id: 'Luxury', label: 'සුඛෝපභෝගී' },
+  { id: 'Super-Luxury', label: 'අධිසුඛෝපභෝගී' },
+  { id: 'LIMITED', label: '⚡ Limited' }
+];
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('search');
   const [selectedBus, setSelectedBus] = useState(null);
   const [isInputFocused, setIsInputFocused] = useState(false);
+
+  // Filter & Sort States
+  const [serviceFilter, setServiceFilter] = useState('ALL');
+  const [sortBy, setSortBy] = useState('time'); // 'time' | 'service'
 
   const [schedules, setSchedules] = useState(() => {
     const saved = localStorage.getItem('bustime_schedules_v2');
@@ -126,6 +154,11 @@ export default function App() {
   const [newIsLimited, setNewIsLimited] = useState(false);
   const [addSuccess, setAddSuccess] = useState(false);
 
+  // Reset filter when route changes
+  useEffect(() => {
+    setServiceFilter('ALL');
+  }, [fromStopId, toStopId]);
+
   useEffect(() => {
     if (fromStopId && toStopId && fromStopId !== toStopId) {
       const fromObj = STOPS.find(s => s.id === fromStopId);
@@ -163,6 +196,7 @@ export default function App() {
     setFromStopId('');
     setToStopId('');
     setSelectedBus(null);
+    setServiceFilter('ALL');
     if (activeTab === 'details') setActiveTab('search');
   };
 
@@ -174,7 +208,8 @@ export default function App() {
     if (activeTab === 'details') setActiveTab('search');
   };
 
-  const matchingBuses = useMemo(() => {
+  // Base matching buses for the selected route
+  const baseMatchingBuses = useMemo(() => {
     if (!fromStopId || !toStopId || fromStopId === toStopId) return [];
 
     const results = [];
@@ -231,6 +266,45 @@ export default function App() {
 
     return results.sort((a, b) => a.arrivalAtFrom.localeCompare(b.arrivalAtFrom));
   }, [fromStopId, toStopId, schedules]);
+
+  // Apply Service Filter & Sort
+  const displayedBuses = useMemo(() => {
+    let list = [...baseMatchingBuses];
+
+    if (serviceFilter === 'LIMITED') {
+      list = list.filter(b => b.isLimitedStop);
+    } else if (serviceFilter !== 'ALL') {
+      list = list.filter(b => b.serviceType === serviceFilter);
+    }
+
+    if (sortBy === 'service') {
+      list.sort((a, b) => {
+        const rankDiff = getServiceStyle(a.serviceType).rank - getServiceStyle(b.serviceType).rank;
+        return rankDiff !== 0 ? rankDiff : a.arrivalAtFrom.localeCompare(b.arrivalAtFrom);
+      });
+    } else {
+      list.sort((a, b) => a.arrivalAtFrom.localeCompare(b.arrivalAtFrom));
+    }
+
+    return list;
+  }, [baseMatchingBuses, serviceFilter, sortBy]);
+
+  // Count per category for filter pills
+  const categoryCounts = useMemo(() => {
+    const counts = {
+      ALL: baseMatchingBuses.length,
+      Normal: 0,
+      'Semi-Luxury': 0,
+      Luxury: 0,
+      'Super-Luxury': 0,
+      LIMITED: 0
+    };
+    baseMatchingBuses.forEach(b => {
+      if (counts[b.serviceType] !== undefined) counts[b.serviceType] += 1;
+      if (b.isLimitedStop) counts.LIMITED += 1;
+    });
+    return counts;
+  }, [baseMatchingBuses]);
 
   const handleVote = (scheduleId, voteType) => {
     if (userVoted[scheduleId] === voteType) return;
@@ -337,7 +411,7 @@ export default function App() {
             </div>
 
             <span className="text-[11px] font-bold tracking-wide px-2.5 py-1 rounded-full bg-white/75 text-[#0071E3] border border-white/90 shadow-2xs">
-              V1.1
+              V1.2
             </span>
           </div>
         </div>
@@ -497,7 +571,7 @@ export default function App() {
                         නගින හෝල්ට් එක සහ බහින හෝල්ට් එක තෝරා බස් වෙලාවල් බලන්න.
                       </p>
                     </div>
-                  ) : matchingBuses.length === 0 ? (
+                  ) : baseMatchingBuses.length === 0 ? (
                     <div className="bg-white/65 backdrop-blur-xl rounded-3xl p-8 text-center border border-white/90">
                       <p className="text-base font-semibold text-slate-700">
                         මෙම නැවතුම් අතර සෘජු බස් රථ හමු නොවීය.
@@ -505,83 +579,143 @@ export default function App() {
                     </div>
                   ) : (
                     <>
-                      <div className="flex items-center justify-between mb-3 px-1">
-                        <h2 className="text-xs font-bold text-slate-600 uppercase tracking-wider">
-                          Available Buses ({matchingBuses.length})
-                        </h2>
-                        <span className="text-xs font-medium text-slate-500">Tap card for live status</span>
+                      {/* Filter & Sort Controls Bar */}
+                      <div className="bg-white/65 backdrop-blur-xl p-3 rounded-2xl border border-white/90 shadow-[0_4px_20px_rgba(0,113,227,0.04)] mb-3.5 space-y-2.5">
+                        <div className="flex items-center justify-between px-1">
+                          <h2 className="text-xs font-bold text-slate-600 uppercase tracking-wider">
+                            Available Buses ({displayedBuses.length})
+                          </h2>
+
+                          {/* Sort Toggle Button */}
+                          <button
+                            type="button"
+                            onClick={() => setSortBy(prev => prev === 'time' ? 'service' : 'time')}
+                            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0071E3] bg-white/85 hover:bg-white px-2.5 py-1 rounded-xl border border-white shadow-2xs"
+                          >
+                            <ArrowUpDown className="w-3.5 h-3.5" />
+                            <span>{sortBy === 'time' ? 'Sort: Time' : 'Sort: Service'}</span>
+                          </button>
+                        </div>
+
+                        {/* Service Category Filter Pills */}
+                        <div className="flex flex-wrap gap-1.5">
+                          {SERVICE_FILTERS.map(filter => {
+                            const count = categoryCounts[filter.id] || 0;
+                            if (filter.id !== 'ALL' && count === 0) return null;
+
+                            const isSelected = serviceFilter === filter.id;
+                            const activeStyle = filter.id === 'ALL' || filter.id === 'LIMITED'
+                              ? 'bg-[#0071E3] text-white border-[#0071E3]'
+                              : getServiceStyle(filter.id).activeFilterClass;
+
+                            return (
+                              <button
+                                key={filter.id}
+                                type="button"
+                                onClick={() => setServiceFilter(filter.id)}
+                                className={`text-xs font-bold px-3 py-1.5 rounded-xl border flex items-center gap-1.5 ${
+                                  isSelected
+                                    ? `${activeStyle} shadow-xs`
+                                    : 'bg-white/80 hover:bg-white text-slate-700 border-white'
+                                }`}
+                              >
+                                <span>{filter.label}</span>
+                                <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+                                  isSelected ? 'bg-black/15 text-current' : 'bg-slate-200/80 text-slate-600'
+                                }`}>
+                                  {count}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
 
-                      <div className="space-y-3">
-                        {matchingBuses.map(bus => {
-                          const status = getStatusInfo(bus.id);
-                          const serviceStyle = getServiceStyle(bus.serviceType);
-                          const busVotes = votes[bus.id];
-                          const depTime = format12Hour(bus.arrivalAtFrom);
-                          const arrTime = format12Hour(bus.arrivalAtTo);
+                      {/* Filtered Bus Cards List */}
+                      {displayedBuses.length === 0 ? (
+                        <div className="bg-white/65 backdrop-blur-xl rounded-3xl p-8 text-center border border-white/90 space-y-2">
+                          <p className="text-sm font-bold text-slate-700">
+                            තෝරාගත් සේවා වර්ගයට අදාළ බස් රථ නොමැත.
+                          </p>
+                          <button
+                            onClick={() => setServiceFilter('ALL')}
+                            className="text-xs font-bold text-[#0071E3] underline"
+                          >
+                            සියලුම බස් පෙන්වන්න (Show All)
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="space-y-3">
+                          {displayedBuses.map(bus => {
+                            const status = getStatusInfo(bus.id);
+                            const serviceStyle = getServiceStyle(bus.serviceType);
+                            const busVotes = votes[bus.id];
+                            const depTime = format12Hour(bus.arrivalAtFrom);
+                            const arrTime = format12Hour(bus.arrivalAtTo);
 
-                          return (
-                            <div
-                              key={bus.id}
-                              onClick={() => {
-                                setSelectedBus(bus);
-                                setActiveTab('details');
-                              }}
-                              className="bg-white/65 backdrop-blur-xl hover:bg-white/90 hover:border-[#0071E3]/50 active:bg-white p-4 rounded-3xl cursor-pointer border border-white/90 shadow-[0_4px_20px_rgba(0,113,227,0.05)]"
-                            >
-                              <div className="flex items-start justify-between gap-2 mb-3">
-                                <div className="flex items-center gap-3.5">
-                                  <div className={`min-w-[64px] text-center text-2xl font-black tracking-tight px-3 py-2 rounded-2xl border-2 ${serviceStyle.badgeClass}`}>
-                                    {bus.routeNumber}
+                            return (
+                              <div
+                                key={bus.id}
+                                onClick={() => {
+                                  setSelectedBus(bus);
+                                  setActiveTab('details');
+                                }}
+                                className="bg-white/65 backdrop-blur-xl hover:bg-white/90 hover:border-[#0071E3]/50 active:bg-white p-4 rounded-3xl cursor-pointer border border-white/90 shadow-[0_4px_20px_rgba(0,113,227,0.05)]"
+                              >
+                                <div className="flex items-start justify-between gap-2 mb-3">
+                                  <div className="flex items-center gap-3.5">
+                                    <div className={`min-w-[64px] text-center text-2xl font-black tracking-tight px-3 py-2 rounded-2xl border-2 ${serviceStyle.badgeClass}`}>
+                                      {bus.routeNumber}
+                                    </div>
+
+                                    <div>
+                                      <div className="flex items-baseline gap-1 tabular-nums">
+                                        <span className="text-2xl font-extrabold text-slate-900 tracking-tight">
+                                          {depTime.time}
+                                        </span>
+                                        <span className="text-xs font-bold text-slate-500">
+                                          {depTime.ampm}
+                                        </span>
+                                      </div>
+                                      <div className="text-xs font-medium text-slate-600 mt-0.5 tabular-nums">
+                                        Arrives {arrTime.time} {arrTime.ampm} • {bus.durationMins} min
+                                      </div>
+                                    </div>
                                   </div>
 
-                                  <div>
-                                    <div className="flex items-baseline gap-1 tabular-nums">
-                                      <span className="text-2xl font-extrabold text-slate-900 tracking-tight">
-                                        {depTime.time}
-                                      </span>
-                                      <span className="text-xs font-bold text-slate-500">
-                                        {depTime.ampm}
-                                      </span>
-                                    </div>
-                                    <div className="text-xs font-medium text-slate-600 mt-0.5 tabular-nums">
-                                      Arrives {arrTime.time} {arrTime.ampm} • {bus.durationMins} min
-                                    </div>
-                                  </div>
+                                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${status.color}`}>
+                                    <span className={`w-1.5 h-1.5 rounded-full ${status.dot}`}></span>
+                                    {status.label}
+                                  </span>
                                 </div>
 
-                                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${status.color}`}>
-                                  <span className={`w-1.5 h-1.5 rounded-full ${status.dot}`}></span>
-                                  {status.label}
-                                </span>
-                              </div>
-
-                              <div className="flex items-center justify-between pt-2.5 border-t border-slate-200/50">
-                                <div className="flex items-center gap-1.5 flex-wrap">
-                                  <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-lg border ${serviceStyle.pillClass}`}>
-                                    {serviceStyle.label}
-                                  </span>
-                                  {bus.isLimitedStop && (
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-900 text-white">
-                                      <Zap className="w-3 h-3 fill-current text-[#FDE047]" />
-                                      <span>Limited</span>
+                                <div className="flex items-center justify-between pt-2.5 border-t border-slate-200/50">
+                                  <div className="flex items-center gap-1.5 flex-wrap">
+                                    <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-lg border ${serviceStyle.pillClass}`}>
+                                      {serviceStyle.label}
                                     </span>
+                                    {bus.isLimitedStop && (
+                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-900 text-white">
+                                        <Zap className="w-3 h-3 fill-current text-[#FDE047]" />
+                                        <span>Limited</span>
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  {busVotes?.lastStop ? (
+                                    <span className="text-xs font-bold text-[#0071E3] flex items-center gap-1">
+                                      <MapPin className="w-3.5 h-3.5" />
+                                      <span>{busVotes.lastStop}</span>
+                                    </span>
+                                  ) : (
+                                    <ChevronRight className="w-4 h-4 text-slate-400" />
                                   )}
                                 </div>
-
-                                {busVotes?.lastStop ? (
-                                  <span className="text-xs font-bold text-[#0071E3] flex items-center gap-1">
-                                    <MapPin className="w-3.5 h-3.5" />
-                                    <span>{busVotes.lastStop}</span>
-                                  </span>
-                                ) : (
-                                  <ChevronRight className="w-4 h-4 text-slate-400" />
-                                )}
                               </div>
-                            </div>
-                          );
-                        })}
-                      </div>
+                            );
+                          })}
+                        </div>
+                      )}
                     </>
                   )}
                 </div>
@@ -795,7 +929,7 @@ export default function App() {
         )}
       </main>
 
-      {/* Mobile-Only Frosted Glass Bottom Navigation Bar (Auto-hides while typing) */}
+      {/* Mobile-Only Frosted Glass Bottom Navigation Bar */}
       {!isInputFocused && (
         <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/75 backdrop-blur-xl border-t border-white/90 shadow-[0_-4px_20px_rgba(0,113,227,0.05)] px-8 py-2.5 flex justify-around items-center z-50">
           <button
